@@ -1,311 +1,122 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>The Macro-Balanced Everyday Cookbook • Interactive Voice Edition</title>
-  <style>
-    :root {
-      --bg: #F4F1EA;
-      --card: #FAF8F3;
-      --sage: #556B55;
-      --sage-dark: #3F523F;
-      --sage-light: #E8EDE6;
-      --terracotta: #C26D4A;
-      --text: #2C332C;
-      --muted: #667066;
-      --border: #DCD6C8;
+<script>
+  const PDF_FILE = "The%20Macro%20Balanced%20High%20Proteine%20Cookbook_compressed.pdf";
+  const BASE_DIR = window.location.href.split("#").at(0).split("?").at(0).replace(/\/[^\/]*$/, "/");
+  const FULL_PDF_URL = BASE_DIR + PDF_FILE;
+  const VIEWER_URL = "https:" + "//docs" + ".google" + ".com/gview?embedded=true&url=" + encodeURIComponent(FULL_PDF_URL);
+
+  function loadViewer() {
+    document.getElementById("pdfFrame").src = VIEWER_URL;
+  }
+
+  const GUIDES = {
+    "2": {
+      title: "🎙️ Welcome Audio Guide",
+      text: "Welcome to my everyday kitchen. Hi there, and thank you from the bottom of my heart for choosing this cookbook. My name is Marco, and I created MindThriveShop with one simple goal: to take away all the stress and confusion around eating healthy. Pick your first recipe and buon appetito!"
+    },
+    "4": {
+      title: "🎙️ 00 • Smart Spice Activation Guide",
+      text: "The Smart Spice Activation Guide. Dry toast whole or ground spices like cumin and smoked paprika over low heat for 30 seconds until fragrant. Activate turmeric in extra virgin olive oil with a pinch of freshly cracked black pepper to boost absorption."
+    },
+    "6": {
+      title: "🎙️ 01 • Refreshing Fit Drinks",
+      text: "Chapter one: Refreshing Fit Drinks. Stay hydrated effortlessly with zero added sugars and the natural freshness of fruit, herbs, and activated spices."
+    },
+    "28": {
+      title: "🎙️ 02 • Homemade Fit Sauces",
+      text: "Chapter two: Homemade Fit Sauces and Dressings. Creamy Greek yogurt, herbs, and spices deliver rich flavor at a fraction of the calories."
+    },
+    "50": {
+      title: "🎙️ 03 • High-Protein Breakfasts",
+      text: "Chapter three: High-Protein Breakfasts. Start your morning energized and satisfied with eggs, Greek yogurt, cottage cheese, and oats."
+    },
+    "72": {
+      title: "🎙️ 04 • Smart Salads & Soups",
+      text: "Chapter four: Five-Minute Smart Salads and Soups. Light, deeply satisfying bowls designed to keep you focused all afternoon."
+    },
+    "94": {
+      title: "🎙️ 05 • Smart Snacks",
+      text: "Chapter five: Five-Minute Smart Snacks. Quick high-protein bites and wraps ready in five minutes."
+    },
+    "116": {
+      title: "🎙️ 06 • 20-Min Skillet Meals",
+      text: "Chapter six: Twenty-Minute One-Bowl and Skillet Meals. Hearty lunches and dinners packed with 45 to 65 grams of protein."
+    },
+    "158": {
+      title: "🎙️ 07 • Plant-Based Meals",
+      text: "Chapter seven: Plant-Based and Vegetarian Smart Meals. High-protein vegan and vegetarian classics with tofu, tempeh, and legumes."
+    },
+    "170": {
+      title: "🎙️ 08 • 5-Min Smart Desserts",
+      text: "Chapter eight: Five-Minute Smart Desserts. Creamy tiramisu, cheesecake, and chocolate treats packed with protein."
+    },
+    "182": {
+      title: "🎙️ Bonus • Sugar-Free Fruit Jams",
+      text: "Bonus Guide: Five-Minute Fit Sugar-Free Fruit Jams. Simmer 250 grams of fruit with 30 grams erythritol and lemon juice for 5 to 8 minutes until glossy."
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+  };
+
+  let currentPage = "2";
+  let paused = false;
+
+  function jumpPage(p) {
+    currentPage = p;
+    window.speechSynthesis.cancel();
+    paused = false;
+    const item = GUIDES[p] || GUIDES["2"];
+    document.getElementById("voiceLabel").textContent = item.title;
+  }
+
+  function speakWarm(text) {
+    window.speechSynthesis.cancel();
+    paused = false;
+    const u = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices();
+    const male = voices.find(v => v.lang.startsWith("en") && /Daniel|Arthur|Matthew|Guy|Christopher|Male/i.test(v.name))
+      || voices.find(v => v.lang.startsWith("en"));
+    if (male) u.voice = male;
+    u.lang = "en-US";
+    u.rate = 0.96;
+    u.pitch = 0.93;
+    window.speechSynthesis.speak(u);
+  }
+
+  function playGuide() {
+    if (paused) {
+      window.speechSynthesis.resume();
+      paused = false;
+      return;
     }
-    header {
-      background: var(--sage);
-      color: #fff;
-      padding: 10px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    const item = GUIDES[currentPage] || GUIDES["2"];
+    speakWarm(item.text);
+  }
+
+  function pauseVoice() {
+    if (window.speechSynthesis.speaking && !paused) {
+      window.speechSynthesis.pause();
+      paused = true;
+    } else {
+      window.speechSynthesis.cancel();
+      paused = false;
     }
-    .brand {
-      font-weight: 700;
-      font-size: 0.95rem;
-      letter-spacing: 0.5px;
-    }
-    .nav-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    button.nav-btn {
-      background: rgba(255, 255, 255, 0.18);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.nav-btn:hover { background: rgba(255, 255, 255, 0.3); }
-    .page-jump {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: rgba(0, 0, 0, 0.18);
-      padding: 3px 8px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-    }
-    .page-jump input {
-      width: 48px;
-      padding: 3px;
-      border-radius: 5px;
-      border: none;
-      text-align: center;
-      font-weight: 700;
-    }
-    select.recipe-select {
-      max-width: 195px;
-      padding: 6px 8px;
-      border-radius: 8px;
-      border: none;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text);
-      background: #fff;
-    }
-    main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 14px 10px 45px;
-      gap: 14px;
-      max-width: 960px;
-      width: 100%;
-      margin: 0 auto;
-    }
-    .pdf-stage {
-      position: relative;
-      background: #fff;
-      border-radius: 12px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
-      overflow: hidden;
-      max-width: 100%;
-    }
-    canvas#pdfCanvas {
-      display: block;
-      max-width: 100%;
-      height: auto;
-    }
-    .annotation-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-    .annotation-layer a {
-      position: absolute;
-      pointer-events: auto;
-      cursor: pointer;
-      display: block;
-    }
-    .annotation-layer a:hover {
-      background: rgba(85, 107, 85, 0.15);
-      border-radius: 4px;
-    }
-    #fallbackBox {
-      display: none;
-      background: var(--card);
-      border: 2px dashed var(--sage);
-      border-radius: 14px;
-      padding: 24px;
-      text-align: center;
-      max-width: 520px;
-      margin: 20px auto;
-    }
-    .file-label {
-      display: inline-block;
-      background: var(--sage);
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-    #voicePanel {
-      display: none;
-      width: 100%;
-      background: var(--card);
-      border: 1.5px solid var(--sage);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 6px 22px rgba(85, 107, 85, 0.14);
-    }
-    .vp-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 12px;
-    }
-    .vp-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--sage-dark);
-    }
-    .vp-tools {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .mic-btn {
-      background: var(--terracotta);
-      color: #fff;
-      border: none;
-      border-radius: 20px;
-      padding: 7px 14px;
-      font-size: 0.83rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .mic-btn.listening {
-      background: #b91c1c;
-      animation: pulse 1.2s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.5); }
-      70% { box-shadow: 0 0 0 10px rgba(185, 28, 28, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0); }
-    }
-    .speed-select {
-      padding: 6px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-      background: #fff;
-    }
-    .voice-hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-      background: var(--sage-light);
-      padding: 7px 11px;
-      border-radius: 8px;
-    }
-    .steps-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .step-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      transition: 0.2s;
-    }
-    .step-card.active {
-      border-color: var(--sage);
-      background: #F6F9F5;
-      box-shadow: 0 0 0 2px rgba(85, 107, 85, 0.2);
-    }
-    .step-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .step-badge {
-      font-weight: 700;
-      font-size: 0.88rem;
-      color: var(--sage-dark);
-      text-transform: uppercase;
-    }
-    .step-btns {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .v-btn {
-      border: none;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-play { background: var(--sage); color: #fff; }
-    .btn-stop { background: #E5E7EB; color: #1F2937; }
-    .btn-replay { background: #FDF3EE; color: var(--terracotta); border: 1px solid #EBC8B7; }
-    .btn-timer { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
-    .step-text {
-      font-size: 0.92rem;
-      line-height: 1.45;
-      color: var(--text);
-    }
-    #timerBar {
-      display: none;
-      position: fixed;
-      bottom: 14px;
-      right: 14px;
-      background: var(--sage-dark);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 14px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-      z-index: 200;
-      align-items: center;
-      gap: 12px;
-      font-weight: 700;
-    }
-    #timerCancel {
-      background: rgba(255, 255, 255, 0.2);
-      border: none;
-      color: #fff;
-      padding: 4px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
+  }
+
+  function replayGuide() {
+    const item = GUIDES[currentPage] || GUIDES["2"];
+    speakWarm(item.text);
+  }
+
+  window.speechSynthesis.onvoiceschanged = () => {};
+  loadViewer();
+</script>
+</body>
+</html>
 <header>
-  <div class="brand">🌿 MindThriveShop • Interactive Cookbook</div>
-  <div class="nav-controls">
-    <button type="button" class="nav-btn" onclick="goToPage(3)">📑 Index</button>
-    <button type="button" class="nav-btn" onclick="changePage(-1)">◀ Prev</button>
-    <div class="page-jump">
-      <span>Page</span>
-      <input type="number" id="pageInput" min="1" max="183" value="1" onchange="goToPage(parseInt(this.value, 10) || 1)" />
-      <span id="pageTotal">/ 183</span>
-    </div>
-    <button type="button" class="nav-btn" onclick="changePage(1)">Next ▶</button>
-    <select class="recipe-select" aria-label="Jump to Chapter" onchange="if(this.value) goToPage(parseInt(this.value, 10))">
-      <option value="">Jump to Chapter...</option>
+  <div class="brand">🌿 MindThriveShop</div>
+  <div class="controls">
+    <a class="btn-open" href="The%20Macro%20Balanced%20High%20Proteine%20Cookbook_compressed.pdf" target="_blank">📖 Open PDF</a>
+    <button type="button" class="btn-reload" onclick="loadViewer()">🔄 Reload PDF</button>
+    <select id="chapterSelect" aria-label="Select Chapter Audio" onchange="jumpPage(this.value)">
       <option value="2">Welcome Letter (p. 2)</option>
-      <option value="3">Table of Contents (p. 3)</option>
       <option value="4">00 • Spice Activation (p. 4)</option>
       <option value="6">01 • Fit Drinks (p. 6)</option>
       <option value="28">02 • Fit Sauces (p. 28)</option>
@@ -319,358 +130,126 @@
     </select>
   </div>
 </header>
-<main>
-  <div id="fallbackBox">
-    <h3>📖 Open Your Cookbook PDF</h3>
-    <p>Select <strong>"the macro Balanced High proteine cookbook.pdf"</strong> if opened locally.</p>
-    <label class="file-label">Choose PDF File<input type="file" accept="application/pdf" style="display:none" onchange="loadLocalPDF(event)" /></label>
+
+<iframe id="pdfFrame" title="Cookbook PDF Viewer"></iframe>
+
+<div id="voiceBar">
+  <span class="hint" id="voiceLabel">🎙️ Welcome Audio Guide</span>
+  <div class="controls">
+    <button type="button" class="btn-voice" onclick="playGuide()">▶️ Voice / Resume</button>
+    <button type="button" class="btn-stop" onclick="pauseVoice()">⏸️ Stop / Pause</button>
+    <button type="button" class="btn-stop" onclick="replayGuide()">🔁 Replay</button>
   </div>
-  <div class="pdf-stage" id="pdfStage">
-    <canvas id="pdfCanvas"></canvas>
-    <div class="annotation-layer" id="annotationLayer"></div>
-  </div>
-  <section id="voicePanel">
-    <div class="vp-header">
-      <div class="vp-title" id="vpTitle">🎙️ Voice Cooking Assistant</div>
-      <div class="vp-tools">
-        <select class="speed-select" id="rateSelect" aria-label="Voice Speed">
-          <option value="0.88">0.9x Calm</option>
-          <option value="0.96" selected>1.0x Warm</option>
-          <option value="1.12">1.15x Fast</option>
-        </select>
-        <button type="button" class="mic-btn" id="micBtn">🎤 Hands-Free Mic</button>
-      </div>
-    </div>
-    <div class="voice-hint">💡 <strong>Voice</strong> = Play/Resume • <strong>Stop</strong> = Pause • <strong>Replay</strong> = Restart step. Mic commands: <em>"Next"</em>, <em>"Stop"</em>, <em>"Resume"</em>, <em>"Replay"</em>.</div>
-    <div class="steps-list" id="stepsList"></div>
-  </section>
-</main>
+</div>
 <script>
-  const PDF_FILENAME = "The Macro Balanced High Proteine Cookbook_compressed.pdf";
-  const CDN_BASE = "https:" + "//cdnjs" + ".cloudflare" + ".com/ajax/libs/pdf.js/3.11.174/";
+  const PDF_FILE = "The%20Macro%20Balanced%20High%20Proteine%20Cookbook_compressed.pdf";
+  const BASE_DIR = window.location.href.split("#").at(0).split("?").at(0).replace(/\/[^\/]*$/, "/");
+  const FULL_PDF_URL = BASE_DIR + PDF_FILE;
+  const VIEWER_URL = "https:" + "//docs" + ".google" + ".com/gview?embedded=true&url=" + encodeURIComponent(FULL_PDF_URL);
 
-  let pdfDoc = null;
-  let currentPage = 1;
-  let totalPages = 183;
-  let renderTask = null;
+  function loadViewer() {
+    document.getElementById("pdfFrame").src = VIEWER_URL;
+  }
 
-  let selectedVoice = null;
-  let activeStepIndex = -1;
-  let isPaused = false;
-  let currentSegments = new Array();
-  let timerInterval = null;
-  let timerSeconds = 0;
-
-  function pickWarmMaleVoice() {
-    const voices = window.speechSynthesis.getVoices();
-    if (!voices.length) return;
-    const preferred = new Array(
-      "Daniel", "Arthur", "Oliver", "Matthew", "Guy", "Christopher",
-      "Andrew", "Brian", "George", "Google UK English Male", "Alex", "Aaron"
-    );
-    for (const name of preferred) {
-      const found = voices.find(v => v.lang.startsWith("en") && v.name.toLowerCase().includes(name.toLowerCase()));
-      if (found) {
-        selectedVoice = found;
-        return;
-      }
+  const GUIDES = {
+    "2": {
+      title: "🎙️ Welcome Audio Guide",
+      text: "Welcome to my everyday kitchen. Hi there, and thank you from the bottom of my heart for choosing this cookbook. My name is Marco, and I created MindThriveShop with one simple goal: to take away all the stress and confusion around eating healthy. Pick your first recipe and buon appetito!"
+    },
+    "4": {
+      title: "🎙️ 00 • Smart Spice Activation Guide",
+      text: "The Smart Spice Activation Guide. Dry toast whole or ground spices like cumin and smoked paprika over low heat for 30 seconds until fragrant. Activate turmeric in extra virgin olive oil with a pinch of freshly cracked black pepper to boost absorption."
+    },
+    "6": {
+      title: "🎙️ 01 • Refreshing Fit Drinks",
+      text: "Chapter one: Refreshing Fit Drinks. Stay hydrated effortlessly with zero added sugars and the natural freshness of fruit, herbs, and activated spices."
+    },
+    "28": {
+      title: "🎙️ 02 • Homemade Fit Sauces",
+      text: "Chapter two: Homemade Fit Sauces and Dressings. Creamy Greek yogurt, herbs, and spices deliver rich flavor at a fraction of the calories."
+    },
+    "50": {
+      title: "🎙️ 03 • High-Protein Breakfasts",
+      text: "Chapter three: High-Protein Breakfasts. Start your morning energized and satisfied with eggs, Greek yogurt, cottage cheese, and oats."
+    },
+    "72": {
+      title: "🎙️ 04 • Smart Salads & Soups",
+      text: "Chapter four: Five-Minute Smart Salads and Soups. Light, deeply satisfying bowls designed to keep you focused all afternoon."
+    },
+    "94": {
+      title: "🎙️ 05 • Smart Snacks",
+      text: "Chapter five: Five-Minute Smart Snacks. Quick high-protein bites and wraps ready in five minutes."
+    },
+    "116": {
+      title: "🎙️ 06 • 20-Min Skillet Meals",
+      text: "Chapter six: Twenty-Minute One-Bowl and Skillet Meals. Hearty lunches and dinners packed with 45 to 65 grams of protein."
+    },
+    "158": {
+      title: "🎙️ 07 • Plant-Based Meals",
+      text: "Chapter seven: Plant-Based and Vegetarian Smart Meals. High-protein vegan and vegetarian classics with tofu, tempeh, and legumes."
+    },
+    "170": {
+      title: "🎙️ 08 • 5-Min Smart Desserts",
+      text: "Chapter eight: Five-Minute Smart Desserts. Creamy tiramisu, cheesecake, and chocolate treats packed with protein."
+    },
+    "182": {
+      title: "🎙️ Bonus • Sugar-Free Fruit Jams",
+      text: "Bonus Guide: Five-Minute Fit Sugar-Free Fruit Jams. Simmer 250 grams of fruit with 30 grams erythritol and lemon juice for 5 to 8 minutes until glossy."
     }
-    selectedVoice = voices.find(v => v.lang.startsWith("en") && /male|man|david|mark|james|thomas/i.test(v.name))
-      || voices.find(v => v.lang.startsWith("en"))
-      || voices.at(0);
-  }
-  window.speechSynthesis.onvoiceschanged = pickWarmMaleVoice;
-  pickWarmMaleVoice();
+  };
 
-  function speakText(text, stepIdx) {
+  let currentPage = "2";
+  let paused = false;
+
+  function jumpPage(p) {
+    currentPage = p;
     window.speechSynthesis.cancel();
-    isPaused = false;
-    activeStepIndex = stepIdx;
-    highlightStep(stepIdx);
-
-    const utter = new SpeechSynthesisUtterance(text);
-    if (!selectedVoice) pickWarmMaleVoice();
-    if (selectedVoice) utter.voice = selectedVoice;
-    utter.lang = "en-US";
-    utter.rate = parseFloat(document.getElementById("rateSelect").value) || 0.96;
-    utter.pitch = 0.93;
-
-    utter.onend = () => {
-      activeStepIndex = -1;
-      isPaused = false;
-      highlightStep(-1);
-    };
-    window.speechSynthesis.speak(utter);
+    paused = false;
+    const item = GUIDES[p] || GUIDES["2"];
+    document.getElementById("voiceLabel").textContent = item.title;
   }
 
-  function playOrResumeStep(idx) {
-    if (activeStepIndex === idx && isPaused) {
+  function speakWarm(text) {
+    window.speechSynthesis.cancel();
+    paused = false;
+    const u = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices();
+    const male = voices.find(v => v.lang.startsWith("en") && /Daniel|Arthur|Matthew|Guy|Christopher|Male/i.test(v.name))
+      || voices.find(v => v.lang.startsWith("en"));
+    if (male) u.voice = male;
+    u.lang = "en-US";
+    u.rate = 0.96;
+    u.pitch = 0.93;
+    window.speechSynthesis.speak(u);
+  }
+
+  function playGuide() {
+    if (paused) {
       window.speechSynthesis.resume();
-      isPaused = false;
-      highlightStep(idx);
+      paused = false;
       return;
     }
-    const seg = currentSegments.at(idx);
-    if (seg) speakText(seg.speech, idx);
+    const item = GUIDES[currentPage] || GUIDES["2"];
+    speakWarm(item.text);
   }
 
-  function stopPauseStep(idx) {
-    if (activeStepIndex === idx && window.speechSynthesis.speaking && !isPaused) {
+  function pauseVoice() {
+    if (window.speechSynthesis.speaking && !paused) {
       window.speechSynthesis.pause();
-      isPaused = true;
+      paused = true;
     } else {
       window.speechSynthesis.cancel();
-      isPaused = false;
-      activeStepIndex = -1;
-      highlightStep(-1);
+      paused = false;
     }
   }
 
-  function replayStep(idx) {
-    window.speechSynthesis.cancel();
-    isPaused = false;
-    const seg = currentSegments.at(idx);
-    if (seg) speakText(seg.speech, idx);
+  function replayGuide() {
+    const item = GUIDES[currentPage] || GUIDES["2"];
+    speakWarm(item.text);
   }
 
-  function highlightStep(idx) {
-    document.querySelectorAll(".step-card").forEach((el, i) => {
-      el.classList.toggle("active", i === idx);
-    });
-  }
-
-  function startTimer(minutes) {
-    clearInterval(timerInterval);
-    timerSeconds = Math.round(minutes * 60);
-    document.getElementById("timerBar").style.display = "flex";
-    updateTimerUI();
-    timerInterval = setInterval(() => {
-      timerSeconds--;
-      updateTimerUI();
-      if (timerSeconds <= 0) {
-        clearInterval(timerInterval);
-        speakText("Time is up! Your step is ready.", -1);
-        document.getElementById("timerDisplay").textContent = "00:00 DONE!";
-      }
-    }, 1000);
-  }
-
-  function updateTimerUI() {
-    const m = String(Math.floor(Math.max(0, timerSeconds) / 60)).padStart(2, "0");
-    const s = String(Math.max(0, timerSeconds) % 60).padStart(2, "0");
-    document.getElementById("timerDisplay").textContent = `${m}:${s}`;
-  }
-
-  document.getElementById("timerCancel").onclick = () => {
-    clearInterval(timerInterval);
-    document.getElementById("timerBar").style.display = "none";
-  };
-
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let recognition = null;
-  let micActive = false;
-  const micBtn = document.getElementById("micBtn");
-
-  if (SpeechRec) {
-    recognition = new SpeechRec();
-    recognition.lang = "en-US";
-    recognition.continuous = true;
-    recognition.onresult = (e) => {
-      const lastRes = e.results[e.results.length - 1];
-      const cmd = lastRes[0].transcript.trim().toLowerCase();
-      if (cmd.includes("next")) {
-        replayStep(Math.min(currentSegments.length - 1, activeStepIndex < 0 ? 0 : activeStepIndex + 1));
-      } else if (cmd.includes("back") || cmd.includes("previous")) {
-        replayStep(Math.max(0, activeStepIndex <= 0 ? 0 : activeStepIndex - 1));
-      } else if (cmd.includes("replay") || cmd.includes("repeat")) {
-        replayStep(activeStepIndex >= 0 ? activeStepIndex : 0);
-      } else if (cmd.includes("stop") || cmd.includes("pause")) {
-        if (activeStepIndex >= 0) stopPauseStep(activeStepIndex);
-      } else if (cmd.includes("resume") || cmd.includes("play") || cmd.includes("voice")) {
-        playOrResumeStep(activeStepIndex >= 0 ? activeStepIndex : 0);
-      }
-    };
-    recognition.onend = () => {
-      if (micActive) recognition.start();
-    };
-  }
-
-  micBtn.onclick = () => {
-    if (!recognition) {
-      alert("Use Chrome, Edge, or Safari for voice commands.");
-      return;
-    }
-    micActive = !micActive;
-    if (micActive) {
-      recognition.start();
-      micBtn.classList.add("listening");
-      micBtn.textContent = "🔴 Listening...";
-    } else {
-      recognition.stop();
-      micBtn.classList.remove("listening");
-      micBtn.textContent = "🎤 Hands-Free Mic";
-    }
-  };
-  async function analyzePageForVoice(page, pageNum) {
-    const panel = document.getElementById("voicePanel");
-    const stepsList = document.getElementById("stepsList");
-    const vpTitle = document.getElementById("vpTitle");
-    window.speechSynthesis.cancel();
-    activeStepIndex = -1;
-    isPaused = false;
-    currentSegments = new Array();
-    stepsList.innerHTML = "";
-
-    const coverPages = new Array(1, 3, 6, 28, 50, 72, 94, 116, 158, 170);
-    if (coverPages.includes(pageNum)) {
-      panel.style.display = "none";
-      return;
-    }
-
-    const textContent = await page.getTextContent();
-    const rawItems = textContent.items.map(i => i.str.trim()).filter(Boolean);
-    const fullText = rawItems.join(" ");
-
-    const stepRegex = new RegExp("(?:Step\\s*0?([1-6])|0([1-6])\\s*[•\\-\\.])\\s*[:\\-]?\\s*([\\s\\S]*?)(?=(?:Step\\s*0?[2-6]|0[2-6]\\s*[•\\-\\.]|Chef'?s\\s*Tip|Macros|Nutritional|Prep\\s*Time|$))", "gi");
-    const stepMatches = Array.from(fullText.matchAll(stepRegex));
-
-    if (stepMatches.length >= 2) {
-      vpTitle.textContent = `🎙️ Recipe Steps • Page ${pageNum}`;
-      stepMatches.forEach((m, idx) => {
-        const stepNum = m.at(1) || m.at(2) || (idx + 1);
-        let cleanStep = (m.at(3) || "").replace(/\s+/g, " ").trim();
-        if (cleanStep.length > 5) {
-          currentSegments.push({
-            label: `Step ${stepNum}`,
-            text: cleanStep,
-            speech: `Step ${stepNum}. ${cleanStep}`
-          });
-        }
-      });
-    } else if (fullText.length > 180 && !/Ingredients/i.test(fullText.slice(0, 140))) {
-      vpTitle.textContent = `🎙️ Chapter & Guide Audio • Page ${pageNum}`;
-      const cleanIntro = fullText.replace(/\s+/g, " ").trim();
-      const sentences = cleanIntro.match(/[^.!?]+[.!?]+/g) || new Array(cleanIntro);
-      let chunk = "";
-      let part = 1;
-      sentences.forEach((s) => {
-        if ((chunk + s).length > 340 && chunk.length > 0) {
-          currentSegments.push({ label: `Section ${part++}`, text: chunk.trim(), speech: chunk.trim() });
-          chunk = s;
-        } else {
-          chunk += " " + s;
-        }
-      });
-      if (chunk.trim()) currentSegments.push({ label: `Section ${part}`, text: chunk.trim(), speech: chunk.trim() });
-    }
-
-    if (currentSegments.length === 0) {
-      panel.style.display = "none";
-      return;
-    }
-
-    currentSegments.forEach((seg, idx) => {
-      const timeMatch = seg.text.match(/(\d+)\s*(?:to\s*\d+\s*)?min(?:ute)?s?/i);
-      const timerBtnHTML = timeMatch
-        ? `<button type="button" class="v-btn btn-timer" onclick="startTimer(${parseInt(timeMatch.at(1), 10)})">⏱️ ${timeMatch.at(1)}m Timer</button>`
-        : "";
-
-      const card = document.createElement("div");
-      card.className = "step-card";
-      card.innerHTML = `
-        <div class="step-top">
-          <span class="step-badge">${seg.label}</span>
-          <div class="step-btns">
-            <button type="button" class="v-btn btn-play" onclick="playOrResumeStep(${idx})">▶️ Voice</button>
-            <button type="button" class="v-btn btn-stop" onclick="stopPauseStep(${idx})">⏸️ Stop</button>
-            <button type="button" class="v-btn btn-replay" onclick="replayStep(${idx})">🔁 Replay</button>
-            ${timerBtnHTML}
-          </div>
-        </div>
-        <div class="step-text">${seg.text}</div>
-      `;
-      stepsList.appendChild(card);
-    });
-
-    panel.style.display = "block";
-  }
-
-  async function renderPage(num) {
-    if (!pdfDoc) return;
-    currentPage = Math.max(1, Math.min(num, pdfDoc.numPages));
-    document.getElementById("pageInput").value = currentPage;
-
-    if (renderTask) renderTask.cancel();
-    const page = await pdfDoc.getPage(currentPage);
-    const viewport = page.getViewport({ scale: 1.45 });
-    const canvas = document.getElementById("pdfCanvas");
-    const ctx = canvas.getContext("2d");
-    canvas.height = viewport.height;
-    canvas.width = viewport.width;
-
-    renderTask = page.render({ canvasContext: ctx, viewport });
-    await renderTask.promise;
-
-    const annoLayer = document.getElementById("annotationLayer");
-    annoLayer.innerHTML = "";
-    const annotations = await page.getAnnotations();
-    annotations.forEach(anno => {
-      if (anno.subtype === "Link" && anno.dest) {
-        const rect = viewport.convertToViewportRectangle(anno.rect);
-        const x1 = rect.at(0), y1 = rect.at(1), x2 = rect.at(2), y2 = rect.at(3);
-        const link = document.createElement("a");
-        link.style.left = `${(Math.min(x1, x2) / viewport.width) * 100}%`;
-        link.style.top = `${(Math.min(y1, y2) / viewport.height) * 100}%`;
-        link.style.width = `${(Math.abs(x2 - x1) / viewport.width) * 100}%`;
-        link.style.height = `${(Math.abs(y2 - y1) / viewport.height) * 100}%`;
-        link.onclick = async (e) => {
-          e.preventDefault();
-          const dest = typeof anno.dest === "string" ? await pdfDoc.getDestination(anno.dest) : anno.dest;
-          if (dest) {
-            const pageIdx = await pdfDoc.getPageIndex(dest.at(0));
-            goToPage(pageIdx + 1);
-          }
-        };
-        annoLayer.appendChild(link);
-      }
-    });
-
-    await analyzePageForVoice(page, currentPage);
-  }
-
-  function goToPage(num) { renderPage(num); }
-  function changePage(delta) { renderPage(currentPage + delta); }
-
-  async function initPDF(source) {
-    try {
-      pdfDoc = await pdfjsLib.getDocument(source).promise;
-      totalPages = pdfDoc.numPages;
-      document.getElementById("pageTotal").textContent = `/ ${totalPages}`;
-      document.getElementById("pageInput").max = totalPages;
-      document.getElementById("fallbackBox").style.display = "none";
-      renderPage(1);
-    } catch (err) {
-      document.getElementById("fallbackBox").style.display = "block";
-    }
-  }
-
-  function loadLocalPDF(e) {
-    const file = e.target.files.item(0);
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function() { initPDF(new Uint8Array(this.result)); };
-    reader.readAsArrayBuffer(file);
-  }
-
-  window.addEventListener("DOMContentLoaded", () => {
-    const s = document.createElement("script");
-    s.src = CDN_BASE + "pdf.min.js";
-    s.onload = () => {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = CDN_BASE + "pdf.worker.min.js";
-      initPDF(encodeURI(PDF_FILENAME));
-    };
-    document.head.appendChild(s);
-  });
+  window.speechSynthesis.onvoiceschanged = () => {};
+  loadViewer();
 </script>
 </body>
 </html>

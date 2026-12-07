@@ -113,8 +113,8 @@
 <header>
   <div class="brand">🌿 MindThriveShop</div>
   <div class="controls">
-    <a class="btn-open" href="The%20Macro%20Balanced%20High%20Proteine%20Cookbook_compressed.pdf" target="_blank">📖 Open PDF</a>
-    <button type="button" class="btn-reload" onclick="loadViewer()">🔄 Reload PDF</button>
+    <a class="btn-open" href="The%20Macro%20Balanced%20High%20Proteine%20CookBook_compressed.pdf" target="_blank">📖 Open PDF</a
+   <button type="button" class="btn-reload" onclick="loadViewer()">🔄 Reload PDF</button>
     <select id="chapterSelect" aria-label="Select Chapter Audio" onchange="jumpPage(this.value)">
       <option value="2">Welcome Letter (p. 2)</option>
       <option value="4">00 • Spice Activation (p. 4)</option>
@@ -142,7 +142,7 @@
   </div>
 </div>
 <script>
-  const PDF_FILE = "The%20Macro%20Balanced%20High%20Proteine%20Cookbook_compressed.pdf";
+  const PDF_FILE = "The%20Macro%20Balanced%20High%20Proteine%20CookBook_compressed.pdf";
   const BASE_DIR = window.location.href.split("#").at(0).split("?").at(0).replace(/\/[^\/]*$/, "/");
   const FULL_PDF_URL = BASE_DIR + PDF_FILE;
   const VIEWER_URL = "https:" + "//docs" + ".google" + ".com/gview?embedded=true&url=" + encodeURIComponent(FULL_PDF_URL);
